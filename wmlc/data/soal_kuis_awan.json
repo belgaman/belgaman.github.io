@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "question": "Berdasarkan teks, apa definisi dasar dari awan dalam skala mikroskopis?",
+    "options": [
+      "Kumpulan massa gas yang tidak terlihat dan tersuspensi di atmosfer.",
+      "Studi tentang proses yang mengatur pembentukan, pertumbuhan, dan presipitasi tetesan air atau kristal es.",
+      "Proses perpindahan energi radiasi matahari melalui lapisan troposfer.",
+      "Kumpulan debu dan polusi industri yang melayang di ketinggian rendah."
+    ],
+    "correct": 1,
+    "explanation": "Fisika awan secara spesifik mempelajari mekanisme mikroskopis dari pembentukan hingga menjadi presipitasi."
+  },
+  {
+    "id": 2,
+    "question": "Mengapa pendinginan adiabatik dianggap sebagai mekanisme dominan dalam pembentukan awan?",
+    "options": [
+      "Karena melibatkan pertukaran panas yang besar dengan lingkungan sekitar.",
+      "Karena udara mendingin saat tekanannya meningkat di permukaan bumi.",
+      "Karena parsel udara memuai dan mendingin saat naik ke atmosfer tanpa pertukaran panas yang signifikan.",
+      "Karena penguapan dari permukaan air meningkatkan suhu parsel udara secara cepat."
+    ],
+    "correct": 2,
+    "explanation": "Penurunan tekanan di ketinggian yang lebih tinggi menyebabkan ekspansi parsel udara, yang secara termodinamika menurunkan suhunya."
+  },
+  {
+    "id": 3,
+    "question": "Dalam persamaan Clausius-Clapeyron, bagaimana hubungan antara suhu (T) dan tekanan uap jenuh (es)?",
+    "options": [
+      "Tekanan uap jenuh meningkat secara eksponensial seiring dengan kenaikan suhu.",
+      "Tekanan uap jenuh menurun secara linier saat suhu meningkat.",
+      "Suhu tidak memiliki pengaruh terhadap kapasitas udara dalam menahan uap air.",
+      "Tekanan uap jenuh di atas permukaan es selalu lebih tinggi daripada di atas air pada suhu yang sama."
+    ],
+    "correct": 0,
+    "explanation": "Kapasitas udara untuk menampung uap air bertambah jauh lebih cepat pada suhu yang lebih tinggi."
+  },
+  {
+    "id": 4,
+    "question": "Mengapa nukleasi heterogen lebih mungkin terjadi di atmosfer dibandingkan nukleasi homogen?",
+    "options": [
+      "Nukleasi heterogen memerlukan kelembapan relatif (RH) hingga 400-500\\%.",
+      "Kehadiran partikel asing atau aerosol menurunkan ambang batas kelembapan relatif yang diperlukan untuk kondensasi.",
+      "Uap air murni memiliki kecenderungan alami untuk membentuk tetesan tanpa bantuan partikel lain.",
+      "Aerosol meningkatkan tekanan uap jenuh sehingga mempercepat penguapan kembali."
+    ],
+    "correct": 1,
+    "explanation": "Aerosol menyediakan permukaan bagi uap air untuk mengembun pada tingkat kejenuhan yang jauh lebih rendah, sekitar 101\\%."
+  },
+  {
+    "id": 5,
+    "question": "Dalam Teori Köhler, apa yang dimaksud dengan 'Efek Kelengkungan' (Kelvin Effect)?",
+    "options": [
+      "Zat terlarut dalam droplet memudahkan uap air untuk mengembun.",
+      "Tekanan uap jenuh di atas permukaan droplet yang melengkung lebih tinggi daripada di atas permukaan datar.",
+      "Droplet yang lebih besar akan jatuh lebih cepat karena gaya gravitasi yang lebih kuat.",
+      "Pertemuan dua massa udara dengan suhu berbeda menghasilkan massa udara jenuh."
+    ],
+    "correct": 1,
+    "explanation": "Semakin kecil droplet, semakin melengkung permukaannya, yang meningkatkan laju penguapan dan menyulitkan pertumbuhan droplet."
+  },
+  {
+    "id": 6,
+    "question": "Berapa perbandingan jumlah droplet awan yang dibutuhkan untuk membentuk satu tetes hujan (raindrop)?",
+    "options": [
+      "Sekitar 10 hingga 20 droplet.",
+      "Sekitar 1.000 droplet.",
+      "Sekitar 1 juta droplet.",
+      "Sekitar 1 miliar droplet."
+    ],
+    "correct": 2,
+    "explanation": "Karena perbedaan volume yang sangat besar antara partikel awan mikroskopis dan tetes hujan makroskopis, diperlukan jutaan droplet yang bergabung."
+  },
+  {
+    "id": 7,
+    "question": "Awan yang berada pada rentang ketinggian 2-7 km dan memiliki bentuk seperti lapisan sering disebut sebagai:",
+    "options": [
+      "Cirrostratus",
+      "Altostratus",
+      "Nimbostratus",
+      "Stratocumulus"
+    ],
+    "correct": 1,
+    "explanation": "Prefiks 'Alto' menunjukkan awan tingkat menengah (2-7 km) dan 'Stratus' menunjukkan bentuk lapisan."
+  },
+  {
+    "id": 8,
+    "question": "Apa karakteristik utama dari awan fase campuran (mixed phase)?",
+    "options": [
+      "Terdiri sepenuhnya dari air superdingin (supercooled water) di bawah -40°C.",
+      "Hanya terdiri dari tetesan air cair karena suhu awan berada di atas 0°C.",
+      "Berisi campuran air superdingin dan kristal es pada rentang suhu 0°C hingga -40°C.",
+      "Awan yang terbentuk hanya dari gas belerang akibat emisi vulkanik."
+    ],
+    "correct": 2,
+    "explanation": "Fase campuran unik karena memungkinkan air tetap cair di bawah titik beku berdampingan dengan kristal es."
+  },
+  {
+    "id": 9,
+    "question": "Dalam proses Wegener-Bergeron-Findeisen (WBF), mengapa kristal es dapat tumbuh dengan cepat dengan mengorbankan tetesan air?",
+    "options": [
+      "Karena kristal es memiliki suhu yang lebih tinggi daripada tetesan air.",
+      "Karena tekanan uap jenuh di atas es lebih rendah daripada di atas air cair pada suhu yang sama.",
+      "Karena gaya gravitasi menarik kristal es lebih kuat daripada tetesan air.",
+      "Karena tetesan air membeku secara spontan saat bersentuhan dengan nitrogen di atmosfer."
+    ],
+    "correct": 1,
+    "explanation": "Ketidakseimbangan ini menyebabkan uap air berpindah (deposisi) ke es, sementara tetesan air menguap untuk menyeimbangkan lingkungan."
+  },
+  {
+    "id": 10,
+    "question": "Manakah dari berikut ini yang merupakan mekanisme utama pembentukan hujan di daerah tropis seperti Indonesia?",
+    "options": [
+      "Proses Glasiasi Penuh",
+      "Proses Wegener-Bergeron-Findeisen",
+      "Proses Tumbukan dan Penyatuan (Collision-Coalescence)",
+      "Proses Pendinginan Isobarik Radiatif"
+    ],
+    "correct": 2,
+    "explanation": "Di awan hangat tropis, tetesan yang lebih besar tumbuh dengan menabrak dan bergabung dengan tetesan yang lebih kecil saat jatuh."
+  },
+  {
+    "id": 11,
+    "question": "Berdasarkan definisi termal dalam mikrofisika awan, manakah pernyataan yang paling tepat mengenai awan hangat (*warm cloud*)?",
+    "options": [
+      "Seluruh bagian awan memiliki suhu di atas 0\\circ C dan hanya terdiri dari tetesan air cair.",
+      "Awan yang memiliki puncak di bawah 0\\circ C namun dasarnya hangat.",
+      "Awan yang mengandung campuran tetesan air dan kristal es tipis.",
+      "Awan yang hanya terbentuk di daratan karena efek panas permukaan."
+    ],
+    "correct": 0,
+    "explanation": "Awan hangat secara termal didefinisikan memiliki suhu seluruh bagian di atas titik beku, sehingga tidak mengandung kristal es."
+  },
+  {
+    "id": 12,
+    "question": "Mengapa nukleasi homogen jarang terjadi di atmosfer bumi untuk membentuk tetesan awan?",
+    "options": [
+      "Membutuhkan kelembapan relatif (RH) yang sangat ekstrem, sekitar 400-500\\%.",
+      "Molekul air di atmosfer terlalu sedikit untuk saling bertabrakan.",
+      "Suhu atmosfer terlalu rendah untuk mendukung pembentukan droplet murni.",
+      "Terhambat oleh keberadaan aerosol yang menyerap uap air."
+    ],
+    "correct": 0,
+    "explanation": "Nukleasi homogen uap air murni memerlukan tingkat lewat jenuh yang sangat tinggi untuk mengatasi tegangan permukaan embrio droplet yang sangat kecil."
+  },
+  {
+    "id": 13,
+    "question": "Dalam konteks status pertumbuhan droplet, apa yang terjadi jika rasio kejenuhan lingkungan ee_s < 1?",
+    "options": [
+      "Tetesan air akan menyusut atau menguap karena uap air bergerak menjauhi droplet.",
+      "Tetesan air berada dalam kesetimbangan dan ukurannya tetap stabil.",
+      "Tetesan air akan tumbuh melalui proses kondensasi uap air.",
+      "Molekul uap air akan mulai membentuk embrio droplet baru secara homogen."
+    ],
+    "correct": 0,
+    "explanation": "Kondisi sub-saturated berarti tekanan uap lingkungan lebih kecil dari tekanan uap jenuh, menyebabkan penguapan dari permukaan droplet ke lingkungan."
+  },
+  {
+    "id": 14,
+    "question": "Persamaan Kelvin menjelaskan 'Efek Kelengkungan'. Manakah implikasi yang benar dari efek ini terhadap droplet air murni?",
+    "options": [
+      "Semakin kecil ukuran droplet, semakin tinggi supersaturasi yang dibutuhkan untuk mencegah penguapan.",
+      "Droplet kecil lebih mudah tumbuh dibandingkan droplet besar pada tingkat RH yang sama.",
+      "Tegangan permukaan droplet akan menurun seiring dengan mengecilnya radius kritis Rc.",
+      "Kecepatan terminal droplet akan meningkat pesat seiring dengan mengecilnya ukuran."
+    ],
+    "correct": 0,
+    "explanation": "Permukaan yang sangat melengkung pada droplet kecil meningkatkan tekanan uap jenuh di atas permukaannya, sehingga butuh lebih banyak uap di lingkungan untuk menjaga stabilitasnya."
+  },
+  {
+    "id": 15,
+    "question": "Bagaimana keberadaan zat terlarut (*solute effect*) membantu proses pembentukan tetesan awan?",
+    "options": [
+      "Menurunkan tekanan uap jenuh di atas permukaan droplet, memudahkan kondensasi pada RH rendah.",
+      "Meningkatkan tegangan permukaan air untuk mempercepat penggabungan droplet.",
+      "Mencegah droplet yang sudah terbentuk untuk bertumbukan satu sama lain.",
+      "Menghilangkan kebutuhan akan partikel aerosol sebagai inti kondensasi."
+    ],
+    "correct": 0,
+    "explanation": "Molekul zat terlarut di permukaan menggantikan sebagian molekul air, sehingga mengurangi laju penguapan dan memungkinkan droplet stabil pada kejenuhan yang lebih rendah."
+  },
+  {
+    "id": 16,
+    "question": "Pada kurva Köhler, apa signifikansi dari radius kritis (r*) dan supersaturasi kritis (S*)?",
+    "options": [
+      "Setelah melewati titik ini, droplet akan terus tumbuh secara spontan melalui kondensasi.",
+      "Ini adalah titik di mana proses kondensasi berhenti dan penguapan dimulai.",
+      "Menandakan batas ukuran maksimal sebuah tetesan hujan sebelum pecah.",
+      "Titik di mana droplet air murni mulai berubah menjadi kristal es."
+    ],
+    "correct": 0,
+    "explanation": "Jika droplet mencapai ukuran dan kejenuhan kritis, ia menjadi 'teraktivasi' dan tidak lagi membutuhkan peningkatan supersaturasi untuk terus membesar."
+  },
+  {
+    "id": 17,
+    "question": "Mengapa kondensasi dianggap tidak efisien untuk menghasilkan tetesan hujan dalam waktu singkat?",
+    "options": [
+      "Laju pertumbuhan droplet melambat secara drastis seiring bertambahnya ukuran radius.",
+      "Uap air di atmosfer akan habis sebelum droplet mencapai ukuran hujan.",
+      "Efek zat terlarut menjadi terlalu kuat sehingga menghambat pertumbuhan lebih lanjut.",
+      "Kondensasi hanya terjadi pada suhu di bawah titik beku."
+    ],
+    "correct": 0,
+    "explanation": "Laju pertumbuhan melalui kondensasi berbanding terbalik dengan radius (dr/dt ∝ 1/r), sehingga butuh waktu sangat lama untuk mencapai ukuran milimeter."
+  },
+  {
+    "id": 18,
+    "question": "Mekanisme utama pembentukan hujan pada awan hangat adalah proses tumbukan dan penyatuan (*collision-coalescence*). Faktor kunci apa yang memicu proses ini?",
+    "options": [
+      "Adanya perbedaan kecepatan terminal antara droplet yang berukuran besar dan kecil.",
+      "Pelepasan panas laten yang sangat besar selama proses pembentukan droplet.",
+      "Muatan listrik yang berlawanan antara droplet yang berbeda ukuran.",
+      "Penurunan tekanan atmosfer yang tiba-tiba di dalam awan."
+    ],
+    "correct": 0,
+    "explanation": "Droplet besar jatuh lebih cepat dan mampu menyapu serta menangkap droplet kecil yang berada di jalurnya."
+  },
+  {
+    "id": 19,
+    "question": "Awan maritim cenderung menghasilkan hujan hangat lebih efisien dibandingkan awan kontinental karena memiliki...",
+    "options": [
+      "Konsentrasi CCN yang lebih sedikit dengan ukuran yang lebih besar, menciptakan spektrum droplet yang lebar.",
+      "Konsentrasi aerosol yang sangat tinggi dari polusi daratan.",
+      "Suhu lingkungan yang jauh lebih dingin sehingga kondensasi lebih cepat.",
+      "Kandungan kristal es yang bertindak sebagai pemicu penggabungan."
+    ],
+    "correct": 0,
+    "explanation": "Jumlah inti yang sedikit memungkinkan uap air terkonsentrasi pada beberapa droplet sehingga cepat besar, memudahkan proses tumbukan."
+  },
+  {
+    "id": 20,
+    "question": "Apa peran *updraft* (arus udara naik) dalam proses pembentukan hujan di awan konvektif?",
+    "options": [
+      "Memperpanjang waktu tinggal droplet di dalam awan untuk meningkatkan peluang tumbukan.",
+      "Mendinginkan droplet hingga menjadi es agar bisa jatuh lebih cepat.",
+      "Mengurangi kelembapan relatif untuk menstabilkan ukuran droplet.",
+      "Memecah droplet besar menjadi gerimis agar tidak jatuh terlalu cepat."
+    ],
+    "correct": 0,
+    "explanation": "Updraft membawa droplet naik kembali, memungkinkannya melewati jalur jatuh berkali-kali dan tumbuh lebih besar sebelum gravitasi menang."
+  },
+  {
+    "id": 21,
+    "question": "Berapakah ambang batas diameter yang membedakan antara presipitasi kategori gerimis (*drizzle*) dan hujan (*rain*)?",
+    "options": [
+      "0.5\\ mm.",
+      "0.02\\ mm.",
+      "2.0\\ μ m.",
+      "10\\ mm."
+    ],
+    "correct": 0,
+    "explanation": "Butiran air dengan diameter di bawah 0.5\\ mm diklasifikasikan sebagai gerimis, sedangkan di atasnya disebut hujan."
+  },
+  {
+    "id": 22,
+    "question": "Dalam nukleasi heterogen pada permukaan yang tidak larut (*insoluble*), sudut kontak (φ) sangat menentukan efisiensi nukleasi. Apa yang terjadi jika φ = 180\\circ?",
+    "options": [
+      "Permukaan sepenuhnya tidak dapat dibasahi dan nukleasi sama sulitnya dengan kasus homogen.",
+      "Permukaan sangat mudah dibasahi sehingga nukleasi terjadi secara instan.",
+      "Air akan menyebar membentuk lapisan tipis di atas seluruh permukaan partikel.",
+      "Zat tersebut akan segera larut ke dalam air membentuk larutan jenuh."
+    ],
+    "correct": 0,
+    "explanation": "Sudut kontak 180\\circ menunjukkan permukaan yang sangat hidrofobik, sehingga partikel tersebut tidak memberikan keuntungan energi bagi nukleasi uap air."
+  },
+  {
+    "id": 23,
+    "question": "Bagaimana peningkatan aerosol akibat polusi dapat menekan curah hujan hangat (*suppress warm rain*)?",
+    "options": [
+      "Uap air terbagi ke terlalu banyak inti, menghasilkan banyak droplet kecil yang sulit bertumbukan.",
+      "Partikel polusi menyerap panas di dalam awan dan menyebabkan penguapan massal.",
+      "Aerosol polusi cenderung bersifat hidrofobik dan menolak pembentukan droplet.",
+      "Polusi mempercepat proses kondensasi sehingga droplet jatuh terlalu dini sebagai kabut."
+    ],
+    "correct": 0,
+    "explanation": "Ketersediaan air yang sama dibagi ke lebih banyak partikel menghasilkan droplet dengan spektrum ukuran yang sempit dan seragam, sehingga efisiensi tumbukan sangat rendah."
+  },
+  {
+    "id": 24,
+    "question": "Ciri khas dari Inti Kondensasi Awan Raksasa (*GCCN*) yang membedakannya dari CCN biasa adalah...",
+    "options": [
+      "Memiliki diameter > 2\\ μ m dan bersifat sangat higroskopis seperti garam laut.",
+      "Merupakan partikel debu logam yang tidak dapat dibasahi oleh air.",
+      "Hanya dapat ditemukan di lapisan atmosfer paling atas (stratosfer).",
+      "Terbentuk dari penggabungan ribuan molekul uap air secara murni."
+    ],
+    "correct": 0,
+    "explanation": "Ukurannya yang besar memungkinkan pembentukan droplet awal yang cukup besar untuk segera memulai proses tumbukan dan penyatuan."
+  },
+  {
+    "id": 25,
+    "question": "Mengapa tetesan air murni dalam kondisi jenuh (e = es) dengan radius tertentu dikatakan berada dalam kesetimbangan tidak stabil?",
+    "options": [
+      "Sedikit penambahan ukuran akan membuatnya terus tumbuh, sedangkan sedikit pengurangan akan membuatnya menguap habis.",
+      "Karena gaya gravitasi selalu lebih besar daripada gaya angkat udara pada kondisi tersebut.",
+      "Tegangan permukaan air murni tidak konstan dan selalu berubah-ubah terhadap waktu.",
+      "Suhu di dalam droplet akan terus meningkat secara spontan akibat panas kondensasi."
+    ],
+    "correct": 0,
+    "explanation": "Pada titik kritis ini, droplet berada di puncak energi; perubahan kecil pada radius akan menjauhkannya dari titik setimbang tersebut."
+  },
+  {
+    "id": 26,
+    "question": "Berdasarkan materi yang disediakan, pada rentang suhu berapakah awan fase campuran (mixed-phase cloud) biasanya berada?",
+    "options": [
+      "Antara 0\\circ\text{C} hingga -40\\circ\text{C}",
+      "Di atas 0\\circ\text{C}",
+      "Hanya pada suhu tepat -40\\circ\text{C}",
+      "Di bawah -100\\circ\text{C}"
+    ],
+    "correct": 0,
+    "explanation": "Sesuai definisi, awan fase campuran adalah wilayah di mana kristal es dan butiran air cair superdingin hidup berdampingan dalam rentang suhu ini."
+  },
+  {
+    "id": 27,
+    "question": "Mengapa kristal es tumbuh dengan mengorbankan butiran air cair dalam proses Wegener-Bergeron-Findeisen (WBF)?",
+    "options": [
+      "Tekanan uap jenuh di atas permukaan es lebih rendah daripada di atas permukaan air cair",
+      "Kristal es memiliki massa jenis yang lebih besar sehingga menarik uap air",
+      "Butiran air cair membeku secara spontan saat menyentuh kristal es",
+      "Suhu kristal es selalu lebih dingin daripada suhu butiran air di sekitarnya"
+    ],
+    "correct": 0,
+    "explanation": "Perbedaan tekanan uap ini menyebabkan gradien yang memaksa molekul air berpindah dari tetesan cair ke kristal es."
+  },
+  {
+    "id": 28,
+    "question": "Apa perbedaan utama antara proses Agregasi dan Akresi (Riming) dalam pembentukan presipitasi?",
+    "options": [
+      "Agregasi melibatkan tumbukan kristal es dengan es, sedangkan Akresi melibatkan kristal es dengan air superdingin",
+      "Agregasi hanya terjadi pada suhu -40\\circ\text{C}, sedangkan Akresi terjadi pada 0\\circ\text{C}",
+      "Agregasi menghasilkan batu es (hail), sedangkan Akresi menghasilkan salju",
+      "Agregasi membutuhkan gas polusi, sedangkan Akresi membutuhkan udara bersih"
+    ],
+    "correct": 0,
+    "explanation": "Agregasi membentuk kepingan salju dari sesama es, sementara akresi melapisi es dengan air yang langsung membeku."
+  },
+  {
+    "id": 29,
+    "question": "Pada suhu berapakah air murni dalam bentuk droplet mikroskopis akan membeku secara spontan tanpa bantuan partikel inti es (nukleasi homogen)?",
+    "options": [
+      "Sekitar -40\\circ\text{C}",
+      "0\\circ\text{C}",
+      "-20\\circ\text{C}",
+      "-100\\circ\text{C}"
+    ],
+    "correct": 0,
+    "explanation": "Tanpa adanya partikel pemicu (IN), air murni baru akan membeku secara spontan pada suhu ekstrem ini."
+  },
+  {
+    "id": 30,
+    "question": "Manakah dari mekanisme berikut yang menjelaskan pembentukan presipitasi padat di mana uap air langsung berubah menjadi padat pada permukaan partikel Inti Es (IN)?",
+    "options": [
+      "Deposisi (Deposition)",
+      "Pembekuan Kontak (Contact Freezing)",
+      "Pembekuan Imersi (Immersion Freezing)",
+      "Kondensasi (Condensation)"
+    ],
+    "correct": 0,
+    "explanation": "Nukleasi deposisi terjadi ketika uap air langsung menyublim menjadi padat tanpa melalui fase cair."
+  },
+  {
+    "id": 31,
+    "question": "Bagaimana polusi aerosol dapat mempengaruhi efisiensi proses riming dalam awan dingin?",
+    "options": [
+      "Terlalu banyak aerosol membuat droplet air superdingin menjadi terlalu kecil untuk ditabrak oleh kristal es",
+      "Aerosol meningkatkan suhu awan sehingga air superdingin menguap",
+      "Aerosol mempercepat jatuhnya kristal es sehingga tidak sempat menangkap air",
+      "Aerosol mengubah semua air superdingin menjadi uap dalam sekejap"
+    ],
+    "correct": 0,
+    "explanation": "Droplet yang sangat kecil cenderung mengikuti aliran udara di sekitar kristal es yang jatuh daripada menabraknya."
+  },
+  {
+    "id": 32,
+    "question": "Partikel presipitasi padat berupa es buram berbentuk kerucut atau bulat dengan diameter kurang dari 5 \text{ mm} disebut sebagai:",
+    "options": [
+      "Graupel",
+      "Hail (Batu Es)",
+      "Sleet (Pelet Es)",
+      "Snowflakes (Kepingan Salju)"
+    ],
+    "correct": 0,
+    "explanation": "Graupel terbentuk dari proses riming intens dan memiliki batas ukuran diameter di bawah 5 \text{ mm}."
+  },
+  {
+    "id": 33,
+    "question": "Berdasarkan struktur molekulnya, pada suhu di atas -100\\circ\text{C} kristal es memiliki bentuk:",
+    "options": [
+      "Heksagonal (segi enam)",
+      "Kubik (kotak)",
+      "Amorf (tidak beraturan)",
+      "Bulat sempurna"
+    ],
+    "correct": 0,
+    "explanation": "Struktur dasar kristal es pada temperatur atmosfer terdiri dari enam atom oksigen yang tersusun dalam bentuk heksagon."
+  },
+  {
+    "id": 34,
+    "question": "Fenomena sleet (pelet es) paling sering terjadi di musim dingin ketika:",
+    "options": [
+      "Hujan jatuh melalui lapisan udara dingin di dekat tanah dan membeku kembali",
+      "Kristal es langsung jatuh ke tanah tanpa mencair sama sekali",
+      "Uap air langsung membeku di permukaan jalan yang sangat dingin",
+      "Awan berada tepat di atas permukaan tanah"
+    ],
+    "correct": 0,
+    "explanation": "Sleet terbentuk ketika salju yang mencair menjadi hujan melewati lapisan udara beku di dekat permukaan bumi."
+  },
+  {
+    "id": 35,
+    "question": "Apa yang dimaksud dengan 'Invigorasi Awan' akibat pengaruh polusi aerosol pada awan dingin?",
+    "options": [
+      "Pelepasan panas laten yang besar saat air membeku, memperkuat arus naik (updraft)",
+      "Aerosol mendinginkan awan sehingga lebih banyak es yang terbentuk",
+      "Aerosol bertindak sebagai penghalang sinar matahari sehingga badai melemah",
+      "Aerosol mengurangi jumlah petir karena menghambat gesekan es"
+    ],
+    "correct": 0,
+    "explanation": "Pembekuan massa air dalam jumlah besar melepaskan energi yang memberi tenaga tambahan pada badai."
+  }
+]
