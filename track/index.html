@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Modification Capacity — Crew &amp; Assignment Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .ops-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.35);
+        opacity: 0.65;
+      }
+    }
+
+    .pulse-live {
+      animation: pulseDot 2s infinite;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- =====================================================================
+       TOP BAR / HEADER (ADAPTIF UNTUK LOGIN, ANGGOTA, DAN ADMIN)
+  ====================================================================== -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 shrink-0 mt-0.5 sm:mt-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+          </span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+                Weather Modification Capacity — Crew &amp; Assignment Tracker
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live"></span>
+                <span id="liveClock" class="font-mono">--:--:-- WIB</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">
+              Pemantauan Posisi &amp; Penugasan Tim Pengembangan Kapasitas Modifikasi Cuaca
+            </p>
+          </div>
+        </div>
+
+        <!-- Informasi Sesi Aktif & Tombol Keluar -->
+        <div id="sessionBar" class="hidden flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs">
+            <span class="text-slate-400">Masuk sebagai:</span>
+            <span id="sessionUserDisplay" class="font-bold text-white ml-1"></span>
+            <span id="sessionRoleBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+          </div>
+          <button
+            type="button"
+            onclick="logoutUser()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 hover:text-white border border-rose-500/40 text-xs font-semibold transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       1. HALAMAN LOGIN SEDERHANA (TANPA DATABASE, KREDENSIAL TERSAMAR)
+  ====================================================================== -->
+  <section id="loginSection" class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200/90 shadow-lg overflow-hidden">
+      <div class="p-6 bg-slate-900 text-white">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-2">
+          Akses Pegawai &amp; Ketua Tim
+        </span>
+        <h2 class="text-xl font-bold tracking-tight">Masuk ke Sistem Pelaporan</h2>
+        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+          Gunakan <strong class="text-white">Nama Panggilan</strong> sebagai username dan password akun Anda.
+        </p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+        <div id="loginErrorBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Email Akun (Google Workspace / Terdaftar) *
+          </label>
+          <input
+            type="email"
+            id="loginEmailInput"
+            autocomplete="email"
+            placeholder="cth. nama@bmkg.go.id"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="loginNipInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Password Akun *
+          </label>
+          <input
+            type="password"
+            id="loginNipInput"
+            autocomplete="current-password"
+            placeholder="Masukkan password akun Supabase Anda"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="loginSubmitBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition cursor-pointer"
+        >
+          Masuk
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Terhubung ke Supabase (<code class="font-mono">wrifklauqxbmnxunevuh</code>)</span>
+          <button
+            type="button"
+            onclick="openCredentialHintModal()"
+            class="font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer"
+          >
+            Panduan Akses &amp; Publishable Key
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. LANDING PAGE ANGGOTA TIM (INPUT SIMPEL + RIWAYAT AKTIVITAS SAYA)
+  ====================================================================== -->
+  <section id="memberPortalSection" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Form Input Posisi & Penugasan Simpel -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Update Posisi, Penugasan &amp; Cuti Saya</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Pilih kategori penugasan atau status cuti, lalu simpan pembaruan aktivitas Anda.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openPasswordModal('SELF_CHANGE')"
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+          >
+            Ganti Password
+          </button>
+          <span id="memberCurrentBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"></span>
+        </div>
+      </div>
+
+      <form id="memberReportForm" onsubmit="handleMemberFormSubmit(event)" class="p-5 space-y-4">
+        <div id="memberFormError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+        <div id="memberFormSuccess" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+        <!-- Mode: Penugasan (3 Kategori) vs Cuti -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="memberCategorySelect" class="block text-xs font-semibold text-slate-700 mb-1">
+              Kategori Penugasan / Ketersediaan *
+            </label>
+            <select
+              id="memberCategorySelect"
+              onchange="handleMemberCategoryChange()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >
+              <option value="Dinas OMC">Dinas OMC</option>
+              <option value="Dinas Supervisi">Dinas Supervisi</option>
+              <option value="Tugas Lain">Tugas Lain</option>
+              <option value="Cuti">Cuti</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="memberLocationInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Tempat Penugasan (Ibukota / Provinsi) <span id="memberLocationRequiredStar">*</span>
+            </label>
+            <select
+              id="memberLocationInput"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            ></select>
+            <div id="memberQuickCityChips" class="mt-2 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="memberStartDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Tanggal Mulai
+            </label>
+            <input
+              type="date"
+              id="memberStartDateInput"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          <div>
+            <label for="memberEndDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Tanggal Selesai
+            </label>
+            <input
+              type="date"
+              id="memberEndDateInput"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+        </div>
+
+        <!-- Detail tambahan saat memilih Tugas Lain atau Cuti -->
+        <div id="memberTaskDetailGroup" class="hidden rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+          <label id="memberTaskDetailLabel" for="memberTaskDetailInput" class="block text-xs font-semibold text-amber-950 mb-1">
+            Tim Penugas / Keterangan Tugas Lain *
+          </label>
+          <input
+            type="text"
+            id="memberTaskDetailInput"
+            placeholder="cth. Tim Operasi Penerbangan / BKO Lapangan"
+            class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div>
+          <label for="memberNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Catatan Aktivitas <span class="font-normal text-slate-400">(Opsional)</span>
+          </label>
+          <textarea
+            id="memberNotesInput"
+            rows="3"
+            placeholder="Opsional: tuliskan catatan tambahan jika diperlukan..."
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end">
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            Simpan Update Saya
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Riwayat Aktivitas Saya (Hanya data milik user yang sedang login) -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Riwayat Aktivitas Saya</h3>
+          <p class="text-xs text-slate-500">Hanya menampilkan catatan aktivitas milik akun Anda sendiri.</p>
+        </div>
+        <span id="myHistoryCountBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-slate-100 text-slate-700">
+          0 catatan
+        </span>
+      </div>
+      <div id="myHistoryContainer" class="p-5 space-y-3 max-h-[420px] overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. DASHBOARD KHUSUS ADMIN (KETUA TIM)
+  ====================================================================== -->
+  <main id="adminDashboardSection" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Bar Kontrol Admin -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar" id="adminFilterBar">
+        <span class="text-xs font-semibold text-slate-500 shrink-0 mr-1">Filter Kategori/Status:</span>
+        <button type="button" data-admin-filter="ALL" onclick="setAdminFilter('ALL')" class="admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white cursor-pointer">
+          Semua
+        </button>
+        <button type="button" data-admin-filter="Dinas OMC" onclick="setAdminFilter('Dinas OMC')" class="admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Dinas OMC
+        </button>
+        <button type="button" data-admin-filter="Dinas Supervisi" onclick="setAdminFilter('Dinas Supervisi')" class="admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Dinas Supervisi
+        </button>
+        <button type="button" data-admin-filter="Tugas Lain" onclick="setAdminFilter('Tugas Lain')" class="admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Tugas Lain
+        </button>
+        <button type="button" data-admin-filter="Cuti" onclick="setAdminFilter('Cuti')" class="admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Cuti
+        </button>
+        <select
+          id="adminCityFilterSelect"
+          onchange="setAdminCityFilter(this.value)"
+          class="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+        >
+          <option value="ALL">Semua Kota / Provinsi</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="openAddMemberModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+        >
+          <span>+ Tambah / Kelola Anggota</span>
+        </button>
+        <button
+          type="button"
+          onclick="openPasswordModal('SELF_CHANGE')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 border border-amber-400/50 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Ganti Password Admin</span>
+        </button>
+        <button
+          type="button"
+          onclick="refreshAllDataFromSupabase()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-slate-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Muat Ulang Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ringkasan Metrik Admin -->
+    <section aria-label="Ringkasan Metrik Tim" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Anggota</span>
+        <div id="adminKpiTotal" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-slate-900">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Personel terdaftar</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">Dinas OMC</span>
+        <div id="adminKpiOmc" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-sky-600">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Operasi modifikasi cuaca</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Dinas Supervisi</span>
+        <div id="adminKpiSupervisi" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-emerald-600">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Pengawasan &amp; kapasitas</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Tugas Lain</span>
+        <div id="adminKpiTugasLain" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-amber-600">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Penugasan lintas tim</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm col-span-2 sm:col-span-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Cuti</span>
+        <div id="adminKpiCuti" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-rose-600">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Sedang cuti</p>
+      </div>
+    </section>
+
+    <!-- Visualisasi Sebaran Kota/Provinsi & Daftar Anggota + Log Seluruh Tim -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Sebaran Tempat Penugasan (Ibukota / Provinsi)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Klik ibukota atau provinsi untuk memfilter posisi personel pada daftar di samping.</p>
+          </div>
+          <button
+            type="button"
+            id="adminClearCityBtn"
+            onclick="setAdminCityFilter('ALL')"
+            class="hidden text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer"
+          >
+            Semua Ibukota/Provinsi
+          </button>
+        </div>
+        <div id="adminCitiesGrid" class="p-4 sm:p-5 ops-grid-bg grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <aside class="lg:col-span-5 space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Posisi &amp; Status Seluruh Anggota</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Menampilkan <span id="adminVisibleCount" class="font-semibold text-slate-800">0</span> anggota
+              </p>
+            </div>
+          </div>
+          <div id="adminCrewList" class="p-4 space-y-3 max-h-[520px] overflow-y-auto custom-scrollbar"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Log Aktivitas Seluruh Tim</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Rekap update terbaru dari seluruh anggota tim</p>
+            </div>
+            <span id="adminLogBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-slate-100 text-slate-700">0 log</span>
+          </div>
+          <div id="adminActivityLog" class="p-4 space-y-3 max-h-[360px] overflow-y-auto custom-scrollbar"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL PANDUAN & AKSES UJI COBA (TERSEMBUNYI DI BALIK TOMBOL)
+  ====================================================================== -->
+  <div id="credentialHintModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Panduan Login &amp; Catatan Keamanan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Login menggunakan Nama Panggilan &amp; NIP pegawai.</p>
+        </div>
+        <button type="button" onclick="closeCredentialHintModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+        <strong>Catatan Keamanan Statis (Tanpa Database):</strong> Sistem ini tidak memakai database eksternal; kredensial disimpan tersamar di sisi klien agar tidak terlihat polos. Untuk keamanan produksi yang lebih kuat, pindahkan autentikasi ke server/layanan autentikasi resmi.
+      </div>
+
+      <div class="text-xs space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div class="font-bold text-slate-800">Password Ketua (<code class="font-mono bg-white px-1.5 py-0.5 rounded border text-amber-800">ketua</code>): <code class="font-mono bg-white px-1.5 py-0.5 rounded border text-amber-800">Ketua_Tim3</code></div>
+        <div class="font-bold text-slate-800 mb-1">Password Awal Anggota Tim: <code class="font-mono bg-white px-1.5 py-0.5 rounded border text-sky-800">CapDev_T1M</code></div>
+        <div>• <strong>Admin (Ketua Tim):</strong> Nama Panggilan <code class="font-mono bg-white px-1.5 py-0.5 rounded border">ketua</code></div>
+        <div class="pt-1 font-semibold text-slate-700">Daftar Nama Panggilan Anggota Tim:</div>
+        <div class="flex flex-wrap gap-1.5 pt-0.5">
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">BudiD</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Fentin</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">NengAlia</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Diana</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Ikhwan</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Diar</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Faiq</code>
+          <code class="font-mono bg-white px-2 py-0.5 rounded border">Dian</code>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="closeCredentialHintModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL TAMBAH / KELOLA ANGGOTA (KHUSUS ADMIN)
+  ====================================================================== -->
+  <div id="addMemberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Tambah &amp; Hapus Anggota Tim</h3>
+        <button type="button" onclick="closeAddMemberModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <form id="addMemberForm" onsubmit="handleAddMemberSubmit(event)" class="space-y-3">
+        <div id="addMemberError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="newCrewFullName" required placeholder="cth. Sari Wulandari, M.Sc." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan (Login) *</label>
+            <input type="text" id="newCrewNickname" required placeholder="cth. RakaA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Awal Anggota</label>
+            <input type="text" id="newCrewNip" value="CapDev_T1M" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-mono text-slate-600 cursor-not-allowed" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Spesialisasi *</label>
+          <input type="text" id="newCrewRole" required placeholder="cth. Capacity Building Trainer" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Penugasan Awal (Ibukota / Provinsi) *</label>
+          <select id="newCrewCity" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"></select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddMemberModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Tutup</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Simpan Anggota</button>
+        </div>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">Daftar Akun / Anggota Aktif</span>
+          <span id="manageMemberCountLabel" class="text-[11px] font-mono text-slate-500">0 anggota</span>
+        </div>
+        <div id="manageMemberList" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL GANTI / RESET PASSWORD LANGSUNG (TANPA PASSWORD LAMA)
+  ====================================================================== -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Ganti / Reset Password</h3>
+          <p id="passwordModalSubtitle" class="text-xs text-slate-500 mt-0.5">Tetapkan password baru secara langsung tanpa verifikasi password lama.</p>
+        </div>
+        <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="passwordModalForm" onsubmit="handlePasswordModalSubmit(event)" class="space-y-3">
+        <div id="passwordModalError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+        <div id="passwordModalSuccess" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+        <div id="passwordTargetAccountGroup">
+          <label for="passwordTargetSelect" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Akun Target *</label>
+          <select id="passwordTargetSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"></select>
+        </div>
+
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Password Baru *</label>
+          <input
+            type="text"
+            id="newPasswordInput"
+            required
+            placeholder="Masukkan password baru"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Simpan Password Baru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL PANDUAN & KONFIGURASI SUPABASE PUBLISHABLE KEY
+  ====================================================================== -->
+  <div id="credentialHintModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Panduan Login &amp; Publishable Key Supabase</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Autentikasi dan penyimpanan terpusat menggunakan Supabase.</p>
+        </div>
+        <button type="button" onclick="closeCredentialHintModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 leading-relaxed space-y-1">
+        <div><strong>Project URL:</strong> <code class="font-mono">https://wrifklauqxbmnxunevuh.supabase.co</code></div>
+        <div><strong>Publishable Key:</strong> Salin nilai lengkap <code class="font-mono">sb_publishable_...</code> dari menu <em>Project Settings &rarr; API Keys</em> ke konstanta <code class="font-mono">SUPABASE_PUBLISHABLE_KEY</code> di <code class="font-mono">index.html</code> (jangan gunakan <em>Secret keys</em>).</div>
+      </div>
+
+      <div class="text-xs space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div class="font-bold text-slate-800">Ketentuan Akun:</div>
+        <div>• Gunakan <strong>Email</strong> dan <strong>Password</strong> yang sudah didaftarkan di <em>Supabase &rarr; Authentication &rarr; Users</em>.</div>
+        <div>• Pastikan setiap akun memiliki baris di tabel <code class="font-mono">crew_profiles</code> dengan <code class="font-mono">user_id</code> sesuai <code class="font-mono">UID</code>-nya, serta <code class="font-mono">is_admin = true</code> untuk akun Ketua Tim.</div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="closeCredentialHintModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL TAMBAH / KELOLA ANGGOTA (KHUSUS ADMIN)
+  ====================================================================== -->
+  <div id="addMemberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Tambah &amp; Hapus Profil Anggota</h3>
+        <button type="button" onclick="closeAddMemberModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <form id="addMemberForm" onsubmit="handleAddMemberSubmit(event)" class="space-y-3">
+        <div id="addMemberError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="newCrewFullName" required placeholder="cth. Budi Santoso" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan *</label>
+            <input type="text" id="newCrewNickname" required placeholder="cth. BudiD" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Akun Supabase *</label>
+            <input type="email" id="newCrewEmail" required placeholder="cth. budid@bmkg.go.id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Auth User UID (Opsional, isi jika akun Auth sudah dibuat)</label>
+          <input type="text" id="newCrewAuthUid" placeholder="cth. 8f14e45f-ea97-4208-9e3d-..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Peran / Jabatan *</label>
+          <input type="text" id="newCrewRole" required value="Anggota Tim Pengembangan Kapasitas" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Penugasan Awal (Ibukota / Provinsi) *</label>
+          <select id="newCrewCity" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"></select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddMemberModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Tutup</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Simpan ke Supabase</button>
+        </div>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">Daftar Profil Anggota di Supabase</span>
+          <span id="manageMemberCountLabel" class="text-[11px] font-mono text-slate-500">0 anggota</span>
+        </div>
+        <div id="manageMemberList" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL GANTI PASSWORD AKUN AKTIF (SUPABASE AUTH)
+  ====================================================================== -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Ganti Password Akun</h3>
+          <p id="passwordModalSubtitle" class="text-xs text-slate-500 mt-0.5">Perbarui password akun yang sedang login melalui Supabase Auth.</p>
+        </div>
+        <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="passwordModalForm" onsubmit="handlePasswordModalSubmit(event)" class="space-y-3">
+        <div id="passwordModalError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+        <div id="passwordModalSuccess" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Password Baru *</label>
+          <input
+            type="password"
+            id="newPasswordInput"
+            required
+            placeholder="Minimal 6 karakter"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Simpan Password Baru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI HAPUS PROFIL ANGGOTA
+  ====================================================================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Hapus Profil Anggota?</h3>
+      <p id="deleteMemberConfirmDesc" class="text-xs text-slate-600 leading-relaxed">
+        Profil anggota dan log aktivitas terkait akan dihapus dari Supabase.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
+        <button type="button" id="confirmDeleteMemberBtn" onclick="confirmDeleteMemberAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Tim Pengembangan Kapasitas Modifikasi Cuaca • Sinkronisasi Supabase</span>
+      <span id="footerStatusMsg" class="text-emerald-700 font-medium"></span>
+    </div>
+  </footer>
+
+  <script>
+    // Konfigurasi proyek Supabase (Project ID: wrifklauqxbmnxunevuh)
+    const SUPABASE_URL = 'https://wrifklauqxbmnxunevuh.supabase.co';
+    // Ganti dengan nilai lengkap Publishable key (sb_publishable_...) dari Project Settings -> API Keys
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zkApJHFP0I-xFsQMxihl_w_mchlAW2Y';
+
+    const supabaseClient = (
+      window.supabase &&
+      typeof window.supabase.createClient === 'function' &&
+      SUPABASE_URL.startsWith('https://') &&
+      SUPABASE_PUBLISHABLE_KEY &&
+      !SUPABASE_PUBLISHABLE_KEY.includes('MASUKKAN_')
+    )
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    // 4 kategori utama: 3 kategori penugasan + opsi Cuti
+    const ALLOWED_CATEGORIES = ['Dinas OMC', 'Dinas Supervisi', 'Tugas Lain', 'Cuti'];
+
+    // Daftar seluruh ibukota dan provinsi di Indonesia (38 provinsi)
+    const INDONESIA_CITY_PROVINCE_OPTIONS = [
+      'Banda Aceh / Aceh',
+      'Medan / Sumatera Utara',
+      'Padang / Sumatera Barat',
+      'Pekanbaru / Riau',
+      'Tanjungpinang / Kepulauan Riau',
+      'Jambi / Jambi',
+      'Palembang / Sumatera Selatan',
+      'Pangkalpinang / Kepulauan Bangka Belitung',
+      'Bengkulu / Bengkulu',
+      'Bandar Lampung / Lampung',
+      'Jakarta / DKI Jakarta',
+      'Serang / Banten',
+      'Bandung / Jawa Barat',
+      'Semarang / Jawa Tengah',
+      'Yogyakarta / DI Yogyakarta',
+      'Surabaya / Jawa Timur',
+      'Denpasar / Bali',
+      'Mataram / Nusa Tenggara Barat',
+      'Kupang / Nusa Tenggara Timur',
+      'Pontianak / Kalimantan Barat',
+      'Palangka Raya / Kalimantan Tengah',
+      'Banjarmasin / Kalimantan Selatan',
+      'Samarinda / Kalimantan Timur',
+      'Tanjung Selor / Kalimantan Utara',
+      'Manado / Sulawesi Utara',
+      'Gorontalo / Gorontalo',
+      'Palu / Sulawesi Tengah',
+      'Mamuju / Sulawesi Barat',
+      'Makassar / Sulawesi Selatan',
+      'Kendari / Sulawesi Tenggara',
+      'Ambon / Maluku',
+      'Sofifi / Maluku Utara',
+      'Jayapura / Papua',
+      'Nabire / Papua Tengah',
+      'Wamena / Papua Pegunungan',
+      'Merauke / Papua Selatan',
+      'Manokwari / Papua Barat',
+      'Sorong / Papua Barat Daya'
+    ];
+
+    const QUICK_CITY_CHIPS = [
+      'Jakarta / DKI Jakarta',
+      'Bandung / Jawa Barat',
+      'Semarang / Jawa Tengah',
+      'Surabaya / Jawa Timur',
+      'Palembang / Sumatera Selatan',
+      'Pontianak / Kalimantan Barat',
+      'Makassar / Sulawesi Selatan'
+    ];
+
+    const CATEGORY_META = {
+      'Dinas OMC': {
+        badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+        dotClass: 'bg-sky-500',
+        pinClass: 'bg-sky-600 text-white border-sky-200'
+      },
+      'Dinas Supervisi': {
+        badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        dotClass: 'bg-emerald-500',
+        pinClass: 'bg-emerald-600 text-white border-emerald-200'
+      },
+      'Tugas Lain': {
+        badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
+        dotClass: 'bg-amber-500',
+        pinClass: 'bg-amber-500 text-slate-950 border-amber-200'
+      },
+      'Cuti': {
+        badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+        dotClass: 'bg-rose-500',
+        pinClass: 'bg-rose-600 text-white border-rose-200'
+      }
+    };
+
+    function populateCityDatalistAndChips() {
+      const optionsHtml = INDONESIA_CITY_PROVINCE_OPTIONS.map(loc =>
+        `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`
+      ).join('');
+
+      const memberSelect = document.getElementById('memberLocationInput');
+      if (memberSelect) {
+        memberSelect.innerHTML = optionsHtml;
+      }
+
+      const newCrewSelect = document.getElementById('newCrewCity');
+      if (newCrewSelect) {
+        newCrewSelect.innerHTML = optionsHtml;
+      }
+
+      const chipsEl = document.getElementById('memberQuickCityChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = QUICK_CITY_CHIPS.map(loc => `
+          <button
+            type="button"
+            onclick="selectQuickCity('${escapeHtml(loc)}')"
+            class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-900 border border-slate-200 text-[11px] font-medium transition cursor-pointer"
+          >
+            ${escapeHtml(loc.split(' / ')[0])}
+          </button>
+        `).join('');
+      }
+    }
+
+    function ensureSelectContainsValue(selectEl, val) {
+      if (!selectEl || !val) return;
+      const exists = Array.from(selectEl.options).some(opt => opt.value === val);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function selectQuickCity(cityProvinceText) {
+      const inputEl = document.getElementById('memberLocationInput');
+      if (inputEl) {
+        ensureSelectContainsValue(inputEl, cityProvinceText);
+        inputEl.value = cityProvinceText;
+        inputEl.focus();
+      }
+    }
+
+    function toDateInputValue(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+    }
+
+    function normalizeDateOnlyValue(rawVal) {
+      if (!rawVal) return '';
+      const str = String(rawVal).trim();
+      const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (match) return match[1];
+      const dt = new Date(str);
+      if (!Number.isNaN(dt.getTime())) {
+        return toDateInputValue(dt);
+      }
+      return '';
+    }
+
+    function formatSingleIndonesianDate(dateStr) {
+      const clean = normalizeDateOnlyValue(dateStr);
+      if (!clean) return '';
+      const parts = clean.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return clean;
+      const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      if (Number.isNaN(dt.getTime())) return clean;
+      return dt.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC'
+      });
+    }
+
+    function formatDateRangeDisplay(startDate, endDate) {
+      const cleanStart = normalizeDateOnlyValue(startDate);
+      const cleanEnd = normalizeDateOnlyValue(endDate);
+      const sText = formatSingleIndonesianDate(cleanStart);
+      const eText = formatSingleIndonesianDate(cleanEnd);
+
+      if (sText && eText) {
+        return cleanStart === cleanEnd ? sText : `${sText} – ${eText}`;
+      }
+      if (sText) return `Mulai ${sText}`;
+      if (eText) return `Selesai ${eText}`;
+      return 'Tanggal penugasan belum ditentukan';
+    }
+
+    function mapProfileRow(row, logsForMember) {
+      const cityProvince = (row.city_province || 'Jakarta / DKI Jakarta').trim();
+      const category = ALLOWED_CATEGORIES.includes(row.category) ? row.category : 'Dinas OMC';
+      const sortedLogs = (logsForMember || [])
+        .slice()
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+        .map(l => ({
+          id: l.id,
+          memberId: l.member_id,
+          timestamp: l.created_at,
+          category: ALLOWED_CATEGORIES.includes(l.category) ? l.category : 'Dinas OMC',
+          cityProvince: (l.city_province || cityProvince).trim(),
+          taskDetail: (l.task_detail || '').trim(),
+          startDate: normalizeDateOnlyValue(l.start_date || ''),
+          endDate: normalizeDateOnlyValue(l.end_date || ''),
+          notes: (l.notes || '').trim()
+        }));
+
+      return {
+        id: row.id,
+        userId: row.user_id || null,
+        email: row.email || '',
+        nickname: (row.nickname || row.full_name || 'anggota').trim(),
+        name: (row.full_name || row.nickname || 'Anggota Tim').trim(),
+        role: (row.role_title || 'Anggota Tim Pengembangan Kapasitas').trim(),
+        isAdmin: Boolean(row.is_admin),
+        category,
+        cityProvince,
+        taskDetail: (row.task_detail || '').trim(),
+        startDate: normalizeDateOnlyValue(row.start_date || ''),
+        endDate: normalizeDateOnlyValue(row.end_date || ''),
+        notes: (row.notes || '').trim(),
+        lastUpdated: row.last_updated || new Date().toISOString(),
+        history: sortedLogs
+      };
+    }
+
+    let appState = {
+      crew: [],
+      authUser: null,
+      activeProfile: null,
+      session: null,
+      adminFilter: 'ALL',
+      adminSelectedCity: 'ALL',
+      pendingDeleteMemberId: null
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatRelativeTime(isoString) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 60) return 'Baru saja';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} menit lalu`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} jam lalu`;
+      return `${Math.floor(diffHr / 24)} hari lalu`;
+    }
+
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }) + ' WIB';
+      }
+    }
+
+    function showFooterMessage(msg) {
+      const el = document.getElementById('footerStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      clearTimeout(showFooterMessage._t);
+      showFooterMessage._t = setTimeout(() => {
+        el.textContent = '';
+      }, 4000);
+    }
+
+    async function loadSupabaseSessionAndData() {
+      if (!supabaseClient) {
+        appState.authUser = null;
+        appState.activeProfile = null;
+        appState.session = null;
+        appState.crew = [];
+        return;
+      }
+
+      const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
+      if (sessionErr || !sessionData || !sessionData.session || !sessionData.session.user) {
+        appState.authUser = null;
+        appState.activeProfile = null;
+        appState.session = null;
+        appState.crew = [];
+        return;
+      }
+
+      const user = sessionData.session.user;
+      appState.authUser = user;
+
+      // Ambil profil & log (RLS di Supabase membatasi anggota ke datanya sendiri dan mengizinkan admin membaca semua)
+      const { data: profilesData, error: profErr } = await supabaseClient
+        .from('crew_profiles')
+        .select('*')
+        .order('full_name', { ascending: true });
+
+      if (profErr) {
+        console.error('Gagal memuat crew_profiles:', profErr);
+        appState.crew = [];
+        appState.session = null;
+        return;
+      }
+
+      const { data: logsData, error: logsErr } = await supabaseClient
+        .from('activity_logs')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (logsErr) {
+        console.error('Gagal memuat activity_logs:', logsErr);
+      }
+
+      const logsByMember = new Map();
+      (logsData || []).forEach(log => {
+        if (!logsByMember.has(log.member_id)) {
+          logsByMember.set(log.member_id, []);
+        }
+        logsByMember.get(log.member_id).push(log);
+      });
+
+      const mappedCrew = (profilesData || []).map(row => mapProfileRow(row, logsByMember.get(row.id) || []));
+      const myProfile = mappedCrew.find(m => m.userId === user.id) ||
+        mappedCrew.find(m => (m.email || '').toLowerCase() === (user.email || '').toLowerCase()) ||
+        null;
+
+      // Jika user login pertama kali dan belum tertaut user_id di crew_profiles, coba tautkan otomatis berdasarkan email
+      if (myProfile && !myProfile.userId && user.email) {
+        await supabaseClient
+          .from('crew_profiles')
+          .update({ user_id: user.id })
+          .eq('id', myProfile.id);
+        myProfile.userId = user.id;
+      }
+
+      const isAdmin = Boolean(myProfile && myProfile.isAdmin);
+      appState.activeProfile = myProfile;
+      appState.crew = isAdmin ? mappedCrew : (myProfile ? [myProfile] : []);
+      appState.session = {
+        userId: user.id,
+        email: user.email || (myProfile ? myProfile.email : ''),
+        nickname: myProfile ? myProfile.nickname : (user.email || 'user'),
+        displayName: myProfile ? myProfile.name : (user.email || 'Pengguna'),
+        memberId: myProfile ? myProfile.id : null,
+        role: isAdmin ? 'ADMIN' : 'MEMBER'
+      };
+    }
+
+    async function refreshAllDataFromSupabase() {
+      await loadSupabaseSessionAndData();
+      renderByRole();
+      showFooterMessage('Data diperbarui dari Supabase.');
+    }
+
+    /* =====================================================================
+       LOGIN & LOGOUT (SUPABASE AUTH)
+    ====================================================================== */
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('loginEmailInput').value.trim();
+      const password = document.getElementById('loginNipInput').value;
+      const errBanner = document.getElementById('loginErrorBanner');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      errBanner.classList.add('hidden');
+
+      if (!supabaseClient) {
+        errBanner.textContent = 'SUPABASE_PUBLISHABLE_KEY belum diisi di index.html. Salin Publishable key dari Supabase -> Project Settings -> API Keys.';
+        errBanner.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memeriksa akun...';
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errBanner.textContent = `Gagal masuk: ${error.message}`;
+          errBanner.classList.remove('hidden');
+          return;
+        }
+
+        await loadSupabaseSessionAndData();
+        if (!appState.session) {
+          errBanner.textContent = 'Akun terautentikasi, tetapi profil belum terdaftar di tabel crew_profiles.';
+          errBanner.classList.remove('hidden');
+          await supabaseClient.auth.signOut();
+          return;
+        }
+
+        document.getElementById('loginForm').reset();
+        renderByRole();
+      } catch (err) {
+        errBanner.textContent = `Terjadi kesalahan jaringan: ${err.message || err}`;
+        errBanner.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Masuk';
+      }
+    }
+
+    async function logoutUser() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      appState.authUser = null;
+      appState.activeProfile = null;
+      appState.session = null;
+      appState.crew = [];
+      renderByRole();
+    }
+
+    function openCredentialHintModal() {
+      const m = document.getElementById('credentialHintModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCredentialHintModal() {
+      const m = document.getElementById('credentialHintModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       HALAMAN ANGGOTA TIM (INPUT SIMPEL + RIWAYAT AKTIVITAS SAYA)
+    ====================================================================== */
+    function getCurrentMemberRecord() {
+      if (!appState.session || appState.session.role !== 'MEMBER') return null;
+      return appState.crew.find(m => m.id === appState.session.memberId) || appState.activeProfile || null;
+    }
+
+    function handleMemberCategoryChange() {
+      const category = document.getElementById('memberCategorySelect').value;
+      const detailGroup = document.getElementById('memberTaskDetailGroup');
+      const detailLabel = document.getElementById('memberTaskDetailLabel');
+      const locInput = document.getElementById('memberLocationInput');
+      const reqStar = document.getElementById('memberLocationRequiredStar');
+      const chipsDiv = document.getElementById('memberQuickCityChips');
+
+      if (category === 'Tugas Lain') {
+        detailGroup.classList.remove('hidden');
+        detailLabel.textContent = 'Tim Penugas / Keterangan Tugas Lain *';
+        document.getElementById('memberTaskDetailInput').placeholder = 'cth. Tim Operasi Penerbangan / BKO Lapangan';
+        reqStar.classList.remove('hidden');
+        chipsDiv.classList.remove('hidden');
+      } else if (category === 'Cuti') {
+        detailGroup.classList.remove('hidden');
+        detailLabel.textContent = 'Jenis / Keterangan Cuti';
+        document.getElementById('memberTaskDetailInput').placeholder = 'cth. Cuti Tahunan / Cuti Sakit';
+        reqStar.classList.add('hidden');
+        chipsDiv.classList.add('hidden');
+        if (!locInput.value.trim()) {
+          ensureSelectContainsValue(locInput, 'Jakarta / DKI Jakarta');
+          locInput.value = 'Jakarta / DKI Jakarta';
+        }
+      } else {
+        detailGroup.classList.add('hidden');
+        reqStar.classList.remove('hidden');
+        chipsDiv.classList.remove('hidden');
+        if (!locInput.value.trim()) {
+          locInput.value = 'Jakarta / DKI Jakarta';
+        }
+      }
+    }
+
+    function renderMemberPortal() {
+      const member = getCurrentMemberRecord();
+      if (!member) return;
+
+      const catMeta = CATEGORY_META[member.category] || CATEGORY_META['Dinas OMC'];
+      const badge = document.getElementById('memberCurrentBadge');
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${catMeta.badgeClass}`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${catMeta.dotClass}"></span>${escapeHtml(member.category)}`;
+
+      document.getElementById('memberCategorySelect').value = ALLOWED_CATEGORIES.includes(member.category)
+        ? member.category
+        : 'Dinas OMC';
+      const locSelect = document.getElementById('memberLocationInput');
+      const initialCity = member.cityProvince || INDONESIA_CITY_PROVINCE_OPTIONS[10];
+      ensureSelectContainsValue(locSelect, initialCity);
+      locSelect.value = initialCity;
+      document.getElementById('memberStartDateInput').value = normalizeDateOnlyValue(member.startDate || '');
+      document.getElementById('memberEndDateInput').value = normalizeDateOnlyValue(member.endDate || '');
+      document.getElementById('memberTaskDetailInput').value = member.taskDetail || '';
+      document.getElementById('memberNotesInput').value = member.notes || '';
+      handleMemberCategoryChange();
+
+      // Hanya menampilkan riwayat milik anggota yang login
+      const myHistory = Array.isArray(member.history) ? member.history.slice().reverse() : [];
+      document.getElementById('myHistoryCountBadge').textContent = `${myHistory.length} catatan`;
+      const histContainer = document.getElementById('myHistoryContainer');
+
+      if (myHistory.length === 0) {
+        histContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat aktivitas tercatat.</p>`;
+      } else {
+        histContainer.innerHTML = myHistory.map(h => {
+          const hMeta = CATEGORY_META[h.category] || CATEGORY_META['Dinas OMC'];
+          const placeText = h.cityProvince || '-';
+          const rangeText = formatDateRangeDisplay(h.startDate, h.endDate);
+          return `
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${hMeta.badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${hMeta.dotClass}"></span>
+                  ${escapeHtml(h.category)}
+                </span>
+                <span class="font-mono text-[11px] text-slate-400">${escapeHtml(formatRelativeTime(h.timestamp))}</span>
+              </div>
+              <div class="font-semibold text-slate-800">${escapeHtml(placeText)}</div>
+              ${h.taskDetail ? `<div class="text-[11px] text-amber-900 font-medium">Keterangan / Tim Penugas: ${escapeHtml(h.taskDetail)}</div>` : ''}
+              <div class="text-[11px] text-slate-500">Tanggal Penugasan: ${escapeHtml(rangeText)}</div>
+              ${h.notes ? `<p class="text-slate-600 pt-0.5">${escapeHtml(h.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function handleMemberFormSubmit(event) {
+      event.preventDefault();
+      const member = getCurrentMemberRecord();
+      const errEl = document.getElementById('memberFormError');
+      const okEl = document.getElementById('memberFormSuccess');
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      if (!member || !supabaseClient || !appState.authUser) return;
+
+      const category = document.getElementById('memberCategorySelect').value;
+      const rawCityProvince = document.getElementById('memberLocationInput').value.trim();
+      const startDate = normalizeDateOnlyValue(document.getElementById('memberStartDateInput').value);
+      const endDate = normalizeDateOnlyValue(document.getElementById('memberEndDateInput').value);
+      const taskDetail = document.getElementById('memberTaskDetailInput').value.trim();
+      const notes = document.getElementById('memberNotesInput').value.trim();
+
+      if (!ALLOWED_CATEGORIES.includes(category)) {
+        errEl.textContent = 'Kategori tidak valid.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (category !== 'Cuti' && !rawCityProvince) {
+        errEl.textContent = 'Tempat penugasan (Kota / Provinsi) wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (category === 'Tugas Lain' && !taskDetail) {
+        errEl.textContent = 'Tim penugas / keterangan tugas lain wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (startDate && endDate && endDate < startDate) {
+        errEl.textContent = 'Tanggal Selesai tidak boleh lebih awal dari Tanggal Mulai.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const cityProvince = rawCityProvince || (category === 'Cuti' ? 'Cuti (Domisili)' : '-');
+      const nowIso = new Date().toISOString();
+
+      const { error: updateErr } = await supabaseClient
+        .from('crew_profiles')
+        .update({
+          category,
+          city_province: cityProvince,
+          task_detail: taskDetail,
+          start_date: startDate || null,
+          end_date: endDate || null,
+          notes,
+          last_updated: nowIso
+        })
+        .eq('id', member.id);
+
+      if (updateErr) {
+        errEl.textContent = `Gagal menyimpan profil: ${updateErr.message}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { error: logErr } = await supabaseClient
+        .from('activity_logs')
+        .insert({
+          member_id: member.id,
+          actor_user_id: appState.authUser.id,
+          category,
+          city_province: cityProvince,
+          task_detail: taskDetail,
+          start_date: startDate || null,
+          end_date: endDate || null,
+          notes,
+          created_at: nowIso
+        });
+
+      if (logErr) {
+        errEl.textContent = `Profil tersimpan, tetapi gagal mencatat log: ${logErr.message}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      await loadSupabaseSessionAndData();
+      renderMemberPortal();
+
+      const okBanner = document.getElementById('memberFormSuccess');
+      okBanner.textContent = 'Update posisi & aktivitas Anda berhasil disimpan ke Supabase.';
+      okBanner.classList.remove('hidden');
+      showFooterMessage('Data aktivitas tersinkronisasi ke Supabase.');
+    }
+
+    /* =====================================================================
+       DASHBOARD ADMIN (KETUA TIM)
+    ====================================================================== */
+    function setAdminFilter(filterVal) {
+      appState.adminFilter = filterVal;
+      renderAdminDashboard();
+    }
+
+    function setAdminCityFilter(cityVal) {
+      appState.adminSelectedCity = cityVal || 'ALL';
+      renderAdminDashboard();
+    }
+
+    function getUniqueCityProvinces(crewList) {
+      const set = new Set();
+      crewList.forEach(m => {
+        const c = (m.cityProvince || '').trim();
+        if (c) set.add(c);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function getAdminFilteredCrew() {
+      return appState.crew.filter(m => {
+        const catOk = appState.adminFilter === 'ALL' || m.category === appState.adminFilter;
+        const memberCity = (m.cityProvince || '').trim();
+        const cityOk = appState.adminSelectedCity === 'ALL' || memberCity === appState.adminSelectedCity;
+        return catOk && cityOk;
+      });
+    }
+
+    function renderAdminDashboard() {
+      const crew = appState.crew;
+      document.getElementById('adminKpiTotal').textContent = crew.length;
+      document.getElementById('adminKpiOmc').textContent = crew.filter(m => m.category === 'Dinas OMC').length;
+      document.getElementById('adminKpiSupervisi').textContent = crew.filter(m => m.category === 'Dinas Supervisi').length;
+      document.getElementById('adminKpiTugasLain').textContent = crew.filter(m => m.category === 'Tugas Lain').length;
+      document.getElementById('adminKpiCuti').textContent = crew.filter(m => m.category === 'Cuti').length;
+
+      document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+        const active = btn.getAttribute('data-admin-filter') === appState.adminFilter;
+        btn.className = active
+          ? 'admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white cursor-pointer'
+          : 'admin-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+
+      const cities = getUniqueCityProvinces(crew);
+      if (appState.adminSelectedCity !== 'ALL' && !cities.includes(appState.adminSelectedCity)) {
+        appState.adminSelectedCity = 'ALL';
+      }
+
+      const citySelectEl = document.getElementById('adminCityFilterSelect');
+      citySelectEl.innerHTML =
+        `<option value="ALL">Semua Kota / Provinsi</option>` +
+        cities.map(c => `<option value="${escapeHtml(c)}" ${c === appState.adminSelectedCity ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+      const clearCityBtn = document.getElementById('adminClearCityBtn');
+      if (appState.adminSelectedCity !== 'ALL') {
+        clearCityBtn.classList.remove('hidden');
+      } else {
+        clearCityBtn.classList.add('hidden');
+      }
+
+      const citiesGridEl = document.getElementById('adminCitiesGrid');
+      if (cities.length === 0) {
+        citiesGridEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-8">Belum ada data kota/provinsi penugasan pada anggota terdaftar.</p>`;
+      } else {
+        citiesGridEl.innerHTML = cities.map((cityName, idx) => {
+          const inCity = crew.filter(m => (m.cityProvince || '').trim() === cityName);
+          const isSelected = appState.adminSelectedCity === cityName;
+          const spanClass = (cities.length % 2 === 1 && idx === cities.length - 1) ? 'sm:col-span-2' : '';
+
+          const chips = inCity.map(m => {
+            const meta = CATEGORY_META[m.category] || CATEGORY_META['Dinas OMC'];
+            return `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs shadow-2xs">
+                <span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>
+                <strong class="text-slate-800">${escapeHtml(m.nickname || m.name.split(' ')[0])}</strong>
+                <span class="text-[11px] text-slate-500">(${escapeHtml(m.category)})</span>
+              </span>
+            `;
+          }).join('');
+
+          return `
+            <div onclick="setAdminCityFilter('${escapeHtml(cityName)}')" class="rounded-2xl border p-4 transition cursor-pointer ${spanClass} ${
+              isSelected ? 'bg-sky-50/80 border-sky-500 ring-2 ring-sky-500/30' : 'bg-white/95 border-slate-200 hover:border-sky-300'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">KOTA / PROVINSI</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-900 text-white">${inCity.length}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-1.5">${escapeHtml(cityName)}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">${inCity.length} personel tercatat di wilayah ini</p>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">${chips}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const filtered = getAdminFilteredCrew();
+      document.getElementById('adminVisibleCount').textContent = filtered.length;
+      document.getElementById('adminCrewList').innerHTML = filtered.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Tidak ada data anggota untuk filter ini.</p>`
+        : filtered.map(m => {
+            const meta = CATEGORY_META[m.category] || CATEGORY_META['Dinas OMC'];
+            const cityVal = m.cityProvince || '-';
+            const rangeVal = formatDateRangeDisplay(m.startDate, m.endDate);
+            return `
+              <div class="rounded-xl border border-slate-200/90 p-3.5 bg-white space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${escapeHtml(m.name)}</div>
+                    <div class="text-xs text-slate-500">${escapeHtml(m.role)} • <code class="font-mono">${escapeHtml(m.email || m.nickname)}</code></div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badgeClass}">
+                      <span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span>
+                      ${escapeHtml(m.category)}
+                    </span>
+                    <button
+                      type="button"
+                      onclick="openDeleteMemberModal('${escapeHtml(m.id)}', '${escapeHtml(m.name)}')"
+                      title="Hapus profil anggota"
+                      class="px-2 py-0.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-semibold transition cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-700"><strong>Kota / Provinsi:</strong> ${escapeHtml(cityVal)}</div>
+                ${m.taskDetail ? `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1"><strong>Keterangan / Tim Penugas:</strong> ${escapeHtml(m.taskDetail)}</div>` : ''}
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
+                  <span>Tanggal: ${escapeHtml(rangeVal)}</span>
+                  <span class="font-mono shrink-0">${escapeHtml(formatRelativeTime(m.lastUpdated))}</span>
+                </div>
+                ${m.notes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2 border border-slate-100">${escapeHtml(m.notes)}</p>` : ''}
+              </div>
+            `;
+          }).join('');
+
+      const allLogs = [];
+      crew.forEach(m => {
+        (m.history || []).forEach(h => {
+          allLogs.push({
+            ...h,
+            memberName: m.name,
+            nickname: m.nickname
+          });
+        });
+      });
+      allLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      document.getElementById('adminLogBadge').textContent = `${allLogs.length} log`;
+      document.getElementById('adminActivityLog').innerHTML = allLogs.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Belum ada log aktivitas.</p>`
+        : allLogs.slice(0, 30).map(item => {
+            const meta = CATEGORY_META[item.category] || CATEGORY_META['Dinas OMC'];
+            const logPlace = item.cityProvince || '-';
+            const logRange = formatDateRangeDisplay(item.startDate, item.endDate);
+            return `
+              <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-900">${escapeHtml(item.memberName)}</span>
+                  <span class="font-mono text-[10px] text-slate-400">${escapeHtml(formatRelativeTime(item.timestamp))}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeClass}">
+                    <span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span>
+                    ${escapeHtml(item.category)}
+                  </span>
+                  <span class="text-slate-600">${escapeHtml(logPlace)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">Tanggal: ${escapeHtml(logRange)}</div>
+                ${item.taskDetail ? `<div class="text-[11px] text-amber-900">Keterangan: ${escapeHtml(item.taskDetail)}</div>` : ''}
+                ${item.notes ? `<p class="text-[11px] text-slate-600">${escapeHtml(item.notes)}</p>` : ''}
+              </div>
+            `;
+          }).join('');
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('addMemberError').classList.add('hidden');
+      document.getElementById('addMemberForm').reset();
+      document.getElementById('newCrewRole').value = 'Anggota Tim Pengembangan Kapasitas';
+      document.getElementById('newCrewCity').value = 'Jakarta / DKI Jakarta';
+      renderManageMemberList();
+      const m = document.getElementById('addMemberModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderManageMemberList() {
+      const listEl = document.getElementById('manageMemberList');
+      const countEl = document.getElementById('manageMemberCountLabel');
+      if (!listEl || !countEl) return;
+
+      countEl.textContent = `${appState.crew.length} profil`;
+      if (appState.crew.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Belum ada profil anggota di Supabase.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.crew.map(m => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${escapeHtml(m.name)} <span class="font-mono font-normal text-slate-500">(${escapeHtml(m.email || m.nickname)})</span></div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.cityProvince || '-')}</div>
+          </div>
+          <button
+            type="button"
+            onclick="openDeleteMemberModal('${escapeHtml(m.id)}', '${escapeHtml(m.name)}')"
+            class="shrink-0 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-semibold transition cursor-pointer"
+          >
+            Hapus
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function closeAddMemberModal() {
+      const m = document.getElementById('addMemberModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handleAddMemberSubmit(event) {
+      event.preventDefault();
+      const fullName = document.getElementById('newCrewFullName').value.trim();
+      const nickname = document.getElementById('newCrewNickname').value.trim();
+      const email = document.getElementById('newCrewEmail').value.trim().toLowerCase();
+      const authUidRaw = document.getElementById('newCrewAuthUid').value.trim();
+      const role = document.getElementById('newCrewRole').value.trim();
+      const cityProvince = document.getElementById('newCrewCity').value.trim();
+      const errEl = document.getElementById('addMemberError');
+      errEl.classList.add('hidden');
+
+      if (!supabaseClient) return;
+
+      if (!fullName || !nickname || !email || !role || !cityProvince) {
+        errEl.textContent = 'Nama lengkap, nama panggilan, email, peran, dan kota/provinsi wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newId = 'crew-' + Date.now();
+      const nowIso = new Date().toISOString();
+      const todayStr = toDateInputValue(new Date());
+
+      const { error } = await supabaseClient
+        .from('crew_profiles')
+        .insert({
+          id: newId,
+          user_id: authUidRaw || null,
+          email,
+          nickname,
+          full_name: fullName,
+          role_title: role,
+          is_admin: false,
+          category: 'Dinas Supervisi',
+          city_province: cityProvince,
+          task_detail: '',
+          start_date: todayStr,
+          end_date: todayStr,
+          notes: '',
+          last_updated: nowIso
+        });
+
+      if (error) {
+        errEl.textContent = `Gagal menyimpan ke Supabase: ${error.message}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      await loadSupabaseSessionAndData();
+      renderManageMemberList();
+      renderAdminDashboard();
+      document.getElementById('addMemberForm').reset();
+      document.getElementById('newCrewRole').value = 'Anggota Tim Pengembangan Kapasitas';
+      document.getElementById('newCrewCity').value = 'Jakarta / DKI Jakarta';
+      showFooterMessage(`Profil ${fullName} berhasil ditambahkan ke crew_profiles.`);
+    }
+
+    function openDeleteMemberModal(memberId, memberName) {
+      appState.pendingDeleteMemberId = memberId;
+      document.getElementById('deleteMemberConfirmDesc').textContent =
+        `Hapus profil "${memberName}" beserta log aktivitas terkait dari Supabase?`;
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      appState.pendingDeleteMemberId = null;
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function confirmDeleteMemberAction() {
+      const targetId = appState.pendingDeleteMemberId;
+      if (!targetId || !supabaseClient) return;
+
+      const { error } = await supabaseClient
+        .from('crew_profiles')
+        .delete()
+        .eq('id', targetId);
+
+      closeResetModal();
+
+      if (error) {
+        showFooterMessage(`Gagal menghapus profil: ${error.message}`);
+        return;
+      }
+
+      await loadSupabaseSessionAndData();
+      renderManageMemberList();
+      renderAdminDashboard();
+      showFooterMessage('Profil anggota berhasil dihapus dari Supabase.');
+    }
+
+    /* =====================================================================
+       GANTI PASSWORD AKUN AKTIF (SUPABASE AUTH)
+    ====================================================================== */
+    function openPasswordModal() {
+      const titleEl = document.getElementById('passwordModalTitle');
+      const subtitleEl = document.getElementById('passwordModalSubtitle');
+      const errEl = document.getElementById('passwordModalError');
+      const okEl = document.getElementById('passwordModalSuccess');
+      const newPassInput = document.getElementById('newPasswordInput');
+
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+      newPassInput.value = '';
+      titleEl.textContent = 'Ganti Password Akun';
+      subtitleEl.textContent = `Perbarui password untuk akun ${appState.session ? appState.session.email : ''}.`;
+
+      const m = document.getElementById('passwordModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => newPassInput.focus(), 40);
+    }
+
+    function closePasswordModal() {
+      const m = document.getElementById('passwordModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handlePasswordModalSubmit(event) {
+      event.preventDefault();
+      const errEl = document.getElementById('passwordModalError');
+      const okEl = document.getElementById('passwordModalSuccess');
+      const newPass = document.getElementById('newPasswordInput').value;
+
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      if (!supabaseClient) return;
+
+      if (!newPass || newPass.length < 6) {
+        errEl.textContent = 'Password baru minimal 6 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        errEl.textContent = `Gagal mengganti password: ${error.message}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      okEl.textContent = 'Password akun berhasil diperbarui di Supabase Auth.';
+      okEl.classList.remove('hidden');
+      showFooterMessage('Password akun berhasil diperbarui.');
+    }
+
+    /* =====================================================================
+       PENGATURAN TAMPILAN BERDASARKAN PERAN
+    ====================================================================== */
+    function renderByRole() {
+      const loginSec = document.getElementById('loginSection');
+      const memberSec = document.getElementById('memberPortalSection');
+      const adminSec = document.getElementById('adminDashboardSection');
+      const sessionBar = document.getElementById('sessionBar');
+
+      if (!appState.session) {
+        sessionBar.classList.add('hidden');
+        sessionBar.classList.remove('flex');
+        loginSec.classList.remove('hidden');
+        memberSec.classList.add('hidden');
+        adminSec.classList.add('hidden');
+        return;
+      }
+
+      sessionBar.classList.remove('hidden');
+      sessionBar.classList.add('flex');
+      document.getElementById('sessionUserDisplay').textContent = appState.session.displayName;
+
+      const roleBadge = document.getElementById('sessionRoleBadge');
+      if (appState.session.role === 'ADMIN') {
+        roleBadge.textContent = 'ADMIN / KETUA TIM';
+        roleBadge.className = 'ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        loginSec.classList.add('hidden');
+        memberSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        renderAdminDashboard();
+      } else {
+        roleBadge.textContent = 'ANGGOTA TIM';
+        roleBadge.className = 'ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-400/20 text-sky-300 border border-sky-400/40';
+        loginSec.classList.add('hidden');
+        adminSec.classList.add('hidden');
+        memberSec.classList.remove('hidden');
+        renderMemberPortal();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      populateCityDatalistAndChips();
+      updateClock();
+      setInterval(updateClock, 1000);
+      await loadSupabaseSessionAndData();
+      renderByRole();
+    });
+  </script>
+</body>
+</html>
